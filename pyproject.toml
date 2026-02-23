@@ -1,0 +1,29 @@
+[project]
+name = "perfect-pixel-gui"
+version = "1.0.0"
+description = "AI 像素画精修处理工具 — 基于 perfectPixel 库的 Gradio Web UI"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [
+    { name = "theAmusing", email = "amusingyyy@gmail.com" }
+]
+keywords = ["pixel", "pixel-art", "pixel-style", "computer-vision", "opencv", "numpy", "image-processing", "gradio"]
+
+dependencies = [
+    "perfect-pixel[opencv]",
+    "gradio>=4.0",
+    "numpy>=1.20.0",
+    "opencv-python",
+]
+
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Image Processing",
+]
+
+[project.urls]
+"Homepage" = "https://github.com/theamusing/perfectPixel"
+"Web Demo" = "https://github.com/theamusing/perfectPixel_webdemo"

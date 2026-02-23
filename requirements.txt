@@ -1,0 +1,4 @@
+perfect-pixel[opencv]
+gradio>=4.0
+numpy>=1.20.0
+opencv-python
