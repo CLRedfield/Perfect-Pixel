@@ -1,123 +1,61 @@
-# ✨ Perfect Pixel GUI
+# Perfect Pixel Studio
 
-> **AI 像素画一键精修工具** — 基于 [perfectPixel](https://github.com/theamusing/perfectPixel) 的增强可视化界面
+一个用于像素画网格校正、颜色精修和导出的原生 Windows 桌面工具。界面无需浏览器，处理全部在本机完成。
 
-![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
-![Gradio](https://img.shields.io/badge/Gradio-6.x-orange.svg)
-![License](https://img.shields.io/badge/license-MIT-green.svg)
+## 下载 Windows 版
 
-<img src="assets/process.png" width="100%"/>
+[下载最新版 PerfectPixel.exe](https://github.com/CLRedfield/Perfect-Pixel/releases/latest/download/PerfectPixel.exe)
 
----
+单文件版本无需安装 Python。若 Windows SmartScreen 提示未知发布者，请确认下载地址来自本仓库后再继续运行。
 
-## 🎯 这是什么？
+## 主要能力
 
-用 AI（Stable Diffusion / ChatGPT / Midjourney 等）生成的像素画，往往存在 **网格歪斜、颜色溢出、边缘锯齿** 等问题。本工具提供一个可视化 Web 界面，一键自动检测网格并重采样为完美对齐的纯净像素画，同时支持丰富的后处理功能。
+- 自动检测像素网格；手动填写时严格输出指定宽高
+- 支持从 Windows 资源管理器直接拖入图片，也可点击选择或粘贴
+- 中心、中位数、多数色和主导色采样
+- OKLab / RGB 颜色量化、色阶降低
+- 孤立像素、抗锯齿残留和背景透明处理
+- 独立保存原尺寸 PNG 或放大 PNG
+- 一键导出 ZIP，内含两种尺寸图片和处理说明
+- 后台处理，界面不会因计算而卡死
+- 浅色、深色主题可手动切换，默认跟随 Windows 应用主题
 
-核心算法来自 [theamusing/perfectPixel](https://github.com/theamusing/perfectPixel)，本项目在此基础上开发了完整的 GUI 和扩展功能。
+## 直接运行
 
----
-
-## ✨ 功能一览
-
-| 分类 | 功能 | 说明 |
-| :--- | :--- | :--- |
-| **⚙️ 主要设置** | 采样方法 | center / median / majority |
-| | 处理顺序 | 先对齐再量化（质量优先）/ 先量化再对齐 |
-| | 放大倍数 | 1x–32x 最近邻插值预览 |
-| **🎨 颜色处理** | 保留颜色数量 | 最远点贪心选色，自动保留差异最大的 N 色 |
-| | 色彩空间 | RGB / OKLab（感知均匀，推荐） |
-| | 色阶降低 | 每通道 1–7 bit，复古像素风 |
-| **🔧 网格检测** | 手动/自动网格 | 自动 FFT 检测或手动指定宽高 |
-| | 网格修正强度 | Sobel 边缘吸附精度 |
-| | 主导色阈值 | 格子内主色占比采样策略 |
-| **🧹 图像清理** | 形态学清理 | 去除孤立杂色像素 |
-| | 锯齿清理 | 去除 AA 过渡色残留 |
-| **🎭 背景处理** | 背景去除 | 指定颜色 + 容差，替换为透明 |
-| | 透明度二值化 | 半透明 → 全透/全不透 |
-
----
-
-## 🚀 快速开始
-
-### 环境要求
-
-- **Python** 3.8+
-
-### 方法一：一键启动（Windows）
-
-双击 **`启动PerfectPixel.bat`**，首次运行会自动创建虚拟环境并安装依赖，浏览器将自动打开界面。
-
-### 方法二：手动安装
-
-```bash
-# 1. 克隆仓库
-git clone https://github.com/theamusing/perfectPixel_webdemo.git
-cd perfectPixel_webdemo
-
-# 2. 创建虚拟环境
-python -m venv .venv
-
-# 3. 激活虚拟环境
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux:
-source .venv/bin/activate
-
-# 4. 安装依赖
-pip install -r requirements.txt
-
-# 5. 启动应用
-python app.py
+```powershell
+.venv\Scripts\python.exe app.py
 ```
 
-浏览器自动打开 `http://127.0.0.1:7860`（或下一个可用端口）。
+## 构建 Windows EXE
 
----
+在 PowerShell 中运行：
 
-## 📂 项目结构
-
-```
-PerfectPixelGUI/
-├── app.py                          # 🖥️ Gradio GUI 主程序
-├── pyproject.toml                  # 📦 项目配置
-├── requirements.txt                # 📋 依赖列表
-├── 启动PerfectPixel.bat            # 🚀 Windows 一键启动
-├── .gitignore
-├── images/                         # 🖼️ 示例图片
-│   ├── girl.jpg
-│   ├── avatar.png
-│   └── robot.jpeg
-└── assets/                         # 📸 README 用图
-    ├── process.png
-    └── algorithm.png
+```powershell
+.\build_exe.ps1
 ```
 
----
+脚本会安装构建依赖、生成应用图标，并创建单文件版本：
 
-## 🔬 算法原理
+```text
+dist\PerfectPixel.exe
+```
 
-<img src="assets/algorithm.png" width="100%"/>
+最终用户只需要这个 EXE，不需要另外安装 Python。首次启动单文件 EXE 时，Windows 会先解压运行文件，因此可能比之后启动稍慢。
 
-1. **FFT 频域网格检测** — 通过二维快速傅里叶变换检测像素画的周期性网格频率
-2. **Sobel 边缘精密修正** — 利用梯度信息将预估网格线吸附到真实像素边缘
-3. **采样重绘** — 按修正后的网格，在每个格子内取色生成完美对齐的纯净像素画
+## 使用流程
 
-### 增强算法
+1. 把图片拖进窗口，也可以点击选择或按 `Ctrl + V` 粘贴。
+2. 选择快速预设，必要时展开高级设置。
+3. 点击“开始精修”，在原图、放大预览和原始像素之间切换。
+4. 选择“保存原尺寸 PNG”“保存放大 PNG”或“导出全部 ZIP”。
 
-- **OKLab 最远点选色** — 在感知均匀色彩空间中用贪心策略选出差异最大的 N 种颜色
-- **主导色阈值采样** — 当格子内某颜色占比超过阈值时直接取该色，避免混色
-- **形态学/锯齿清理** — 去除孤立噪点和 AA 过渡色
+## 快捷键
 
----
+| 快捷键 | 功能 |
+| --- | --- |
+| `Ctrl + O` | 选择图片 |
+| `Ctrl + V` | 粘贴图片 |
+| `Ctrl + Enter` | 开始处理 |
+| `Ctrl + S` | 保存放大 PNG |
 
-## 📝 致谢
-
-- 核心算法：[theamusing/perfectPixel](https://github.com/theamusing/perfectPixel)（MIT License）
-- GUI 框架：[Gradio](https://gradio.app/)
-
----
-
-## 📄 License
-
-MIT License
+核心网格算法来自 [theamusing/perfectPixel](https://github.com/theamusing/perfectPixel)，采用 MIT License。

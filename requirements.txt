@@ -1,4 +1,5 @@
-perfect-pixel[opencv]
-gradio>=4.0
-numpy>=1.20.0
-opencv-python
+perfect-pixel[opencv]>=0.1.2
+numpy>=1.24
+opencv-python>=4.8
+Pillow>=10.0
+tkinterdnd2>=0.6.2,<0.7
