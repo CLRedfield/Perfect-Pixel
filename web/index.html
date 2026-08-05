@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Perfect Pixel Studio — 在浏览器中校正、精修并导出像素画。所有处理都在本地完成。"
+    />
+    <meta name="theme-color" content="#0b1014" />
+    <title>Perfect Pixel — 像素画精修工作台</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f161b'/%3E%3Crect x='12' y='12' width='17' height='17' fill='%2342d7c2'/%3E%3Crect x='35' y='12' width='17' height='17' fill='%2326343c'/%3E%3Crect x='12' y='35' width='17' height='17' fill='%2326343c'/%3E%3Crect x='35' y='35' width='17' height='17' fill='%2342d7c2'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="appShell">
+      <div class="window-titlebar" aria-hidden="true">
+        <div class="window-title">
+          <span class="title-app-icon"><i></i><i></i><i></i><i></i></span>
+          <span>Perfect Pixel — 像素画精修工作台</span>
+        </div>
+        <div class="window-controls">
+          <span class="window-minimize">─</span>
+          <span class="window-maximize">□</span>
+          <span class="window-close">×</span>
+        </div>
+      </div>
+      <header class="app-header">
+        <div class="brand" aria-label="Perfect Pixel">
+          <span class="brand-mark" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <span class="brand-name">PERFECT PIXEL</span>
+        </div>
+        <div class="header-actions">
+          <div class="theme-control">
+            <button class="theme-button ui-button small" id="themeButton" type="button" aria-haspopup="menu" aria-expanded="false">
+              主题&nbsp;&nbsp;<span id="themeLabel">跟随系统</span>&nbsp;&nbsp;▾
+            </button>
+            <div class="theme-menu" id="themeMenu" role="menu" hidden>
+              <button type="button" data-theme="system" role="menuitem"><span>✓</span>跟随系统</button>
+              <button type="button" data-theme="light" role="menuitem"><span></span>浅色</button>
+              <button type="button" data-theme="dark" role="menuitem"><span></span>深色</button>
+            </div>
+          </div>
+          <span class="status-pill" id="statusPill" role="status" aria-live="polite">准备就绪</span>
+        </div>
+      </header>
+
+      <div class="app-body">
+        <aside class="sidebar" aria-label="处理设置">
+          <div class="sidebar-inner">
+            <section class="drop-card" id="dropCard" tabindex="0" role="button" aria-label="导入图片">
+              <h1>导入图片</h1>
+              <p id="sourceLabel">拖入图片到窗口任意位置<br />也可以点击选择或按 Ctrl + V</p>
+              <div class="button-row">
+                <button class="ui-button small" id="chooseButton" type="button">选择图片</button>
+                <button class="ui-button small" id="pasteButton" type="button">粘贴</button>
+              </div>
+            </section>
+
+            <h2 class="section-kicker">快速预设</h2>
+            <div class="preset-grid" id="presetGrid">
+              <button class="ui-button small selected" type="button" data-preset="smart">智能优化</button>
+              <button class="ui-button small" type="button" data-preset="original">保留原色</button>
+              <button class="ui-button small" type="button" data-preset="retro">复古限色</button>
+              <button class="ui-button small" type="button" data-preset="transparent">透明背景</button>
+            </div>
+
+            <h2 class="section-kicker core-kicker">核心设置</h2>
+            <label class="control-field">
+              <span>采样方式</span>
+              <span class="select-wrap">
+                <select id="sampleMethod">
+                  <option value="center">中心取样</option>
+                  <option value="median">中位数</option>
+                  <option value="majority">多数色</option>
+                </select>
+              </span>
+            </label>
+            <label class="control-field">
+              <span>处理顺序</span>
+              <span class="select-wrap">
+                <select id="processingOrder">
+                  <option value="align_first">先对齐，再量化</option>
+                  <option value="quantize_first">先量化，再对齐</option>
+                </select>
+              </span>
+            </label>
+            <label class="range-field core-scale">
+              <span class="range-label"><span>输出放大倍数</span><strong id="scaleFactorValue">8x</strong></span>
+              <input id="scaleFactor" type="range" min="1" max="32" step="1" value="8" />
+            </label>
+            <button class="ui-button primary process-button" id="processButton" type="button">开始精修</button>
+            <p class="shortcut">快捷键&nbsp;&nbsp;Ctrl + Enter</p>
+
+            <section class="collapsible open">
+              <button class="collapse-header" type="button" aria-expanded="true">
+                <span>颜色处理</span><b aria-hidden="true">−</b>
+              </button>
+              <div class="collapse-body">
+                <label class="range-field">
+                  <span class="range-label"><span>保留颜色数量</span><strong id="maxColorsValue">不限</strong></span>
+                  <input id="maxColors" type="range" min="0" max="256" step="1" value="0" />
+                </label>
+                <label class="control-field compact">
+                  <span>量化色彩空间</span>
+                  <span class="select-wrap"><select id="colorSpace"><option>OKLab</option><option>RGB</option></select></span>
+                </label>
+                <label class="check-field"><input id="posterizeEnabled" type="checkbox" /><span>启用色阶降低</span></label>
+                <label class="range-field compact-range">
+                  <span class="range-label"><span>每通道位数</span><strong id="posterizeBitsValue">5 bit</strong></span>
+                  <input id="posterizeBits" type="range" min="1" max="7" step="1" value="5" />
+                </label>
+              </div>
+            </section>
+
+            <section class="collapsible">
+              <button class="collapse-header" type="button" aria-expanded="false"><span>网格检测</span><b aria-hidden="true">+</b></button>
+              <div class="collapse-body">
+                <div class="entry-grid">
+                  <label><span>手动网格宽</span><input id="gridWidth" inputmode="numeric" value="0" /></label>
+                  <label><span>手动网格高</span><input id="gridHeight" inputmode="numeric" value="0" /></label>
+                </div>
+                <p class="field-help">填写后严格输出该宽高；均为 0 时自动检测</p>
+                <label class="range-field compact-range"><span class="range-label"><span>最小像素尺寸</span><strong id="minPixelSizeValue">4 px</strong></span><input id="minPixelSize" type="range" min="1" max="20" step="0.5" value="4" /></label>
+                <label class="range-field compact-range"><span class="range-label"><span>检测峰宽</span><strong id="peakWidthValue">6</strong></span><input id="peakWidth" type="range" min="1" max="20" step="1" value="6" /></label>
+                <label class="range-field compact-range"><span class="range-label"><span>网格修正强度</span><strong id="refineIntensityValue">0.25</strong></span><input id="refineIntensity" type="range" min="0" max="1" step="0.05" value="0.25" /></label>
+                <label class="check-field"><input id="fixSquare" type="checkbox" checked /><span>自动检测时修正近似正方形</span></label>
+                <label class="check-field"><input id="dominantEnabled" type="checkbox" /><span>使用主导色阈值采样</span></label>
+                <label class="range-field compact-range"><span class="range-label"><span>主导色阈值</span><strong id="dominantThresholdValue">0.50</strong></span><input id="dominantThreshold" type="range" min="0.1" max="1" step="0.05" value="0.5" /></label>
+              </div>
+            </section>
+
+            <section class="collapsible">
+              <button class="collapse-header" type="button" aria-expanded="false"><span>边缘清理</span><b aria-hidden="true">+</b></button>
+              <div class="collapse-body">
+                <label class="check-field"><input id="morphCleanup" type="checkbox" /><span>清理孤立杂色像素</span></label>
+                <label class="check-field"><input id="antialiasCleanup" type="checkbox" /><span>清理抗锯齿残留</span></label>
+                <label class="range-field compact-range"><span class="range-label"><span>抗锯齿阈值</span><strong id="antialiasThresholdValue">30</strong></span><input id="antialiasThreshold" type="range" min="5" max="100" step="1" value="30" /></label>
+              </div>
+            </section>
+
+            <section class="collapsible">
+              <button class="collapse-header" type="button" aria-expanded="false"><span>透明背景</span><b aria-hidden="true">+</b></button>
+              <div class="collapse-body">
+                <label class="check-field"><input id="backgroundEnabled" type="checkbox" /><span>处理指定背景色</span></label>
+                <div class="color-row"><input id="backgroundColorText" class="mono-input" value="#ffffff" maxlength="7" /><button class="ui-button small" id="colorButton" type="button">选色</button><input id="backgroundColor" type="color" value="#ffffff" aria-label="选择背景色" /></div>
+                <label class="range-field compact-range"><span class="range-label"><span>背景色容差</span><strong id="backgroundToleranceValue">30</strong></span><input id="backgroundTolerance" type="range" min="0" max="128" step="1" value="30" /></label>
+                <label class="check-field"><input id="backgroundTransparent" type="checkbox" checked /><span>替换为透明</span></label>
+                <label class="check-field"><input id="alphaBinarize" type="checkbox" /><span>透明度二值化</span></label>
+                <label class="range-field compact-range"><span class="range-label"><span>透明度阈值</span><strong id="alphaThresholdValue">128</strong></span><input id="alphaThreshold" type="range" min="0" max="255" step="1" value="128" /></label>
+              </div>
+            </section>
+
+            <p class="version">Perfect Pixel Studio&nbsp;&nbsp;v2.2 Web</p>
+          </div>
+        </aside>
+
+        <main class="workspace">
+          <div class="workspace-toolbar">
+            <div class="view-tabs" role="tablist" aria-label="预览模式">
+              <button class="ui-button small selected" id="sourceTab" type="button" role="tab" aria-selected="true" data-view="source">原图</button>
+              <button class="ui-button small" id="scaledTab" type="button" role="tab" aria-selected="false" data-view="scaled" disabled>放大预览</button>
+              <button class="ui-button small" id="originalTab" type="button" role="tab" aria-selected="false" data-view="original" disabled>原始像素</button>
+            </div>
+            <span class="file-meta" id="fileMeta">尚未导入图片</span>
+          </div>
+
+          <div class="preview-frame" id="previewFrame">
+            <canvas id="previewCanvas" aria-label="图片预览"></canvas>
+            <div class="empty-preview" id="emptyPreview">
+              <strong>选择一张图片开始</strong>
+              <span>支持 PNG / JPG / WEBP / GIF · 双击画布也能导入</span>
+            </div>
+          </div>
+
+          <section class="result-panel" aria-label="处理结果">
+            <div class="progress-track"><span id="progressBar"></span></div>
+            <div class="metrics">
+              <div><span>像素网格</span><strong id="metricGrid">—</strong></div>
+              <div><span>放大尺寸</span><strong id="metricSize">—</strong></div>
+              <div><span>实际颜色</span><strong id="metricColors">—</strong></div>
+              <div><span>输出格式</span><strong id="metricFormat">—</strong></div>
+            </div>
+            <div class="export-row">
+              <div class="export-actions">
+                <button class="ui-button" id="saveOriginal" type="button" disabled>保存原尺寸 PNG</button>
+                <button class="ui-button" id="saveScaled" type="button" disabled>保存放大 PNG</button>
+                <button class="ui-button primary" id="saveZip" type="button" disabled>导出全部 ZIP</button>
+              </div>
+              <button class="ui-button" id="openFolder" type="button" disabled>打开导出目录</button>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/tiff" hidden />
+    <div class="drop-overlay" id="dropOverlay" aria-hidden="true"><div><span class="brand-mark"><i></i><i></i><i></i><i></i></span><strong>松开即可导入图片</strong><span>PNG / JPG / WEBP / GIF</span></div></div>
+    <div class="toast" id="toast" role="alert" hidden></div>
+    <script src="./app.js"></script>
+  </body>
+</html>

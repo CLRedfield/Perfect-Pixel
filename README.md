@@ -8,6 +8,22 @@
 
 单文件版本无需安装 Python。若 Windows SmartScreen 提示未知发布者，请确认下载地址来自本仓库后再继续运行。
 
+## 网页版
+
+**[打开 Perfect Pixel 网页版](https://clredfield.github.io/Perfect-Pixel/)**
+
+网页版位于 [`web/`](web/)，界面和桌面版保持一致，图片只在浏览器本地处理，不会上传到服务器。支持选择、拖入或粘贴图片，处理后可下载原尺寸 PNG、放大 PNG 或完整 ZIP。
+
+仓库当前使用 GitHub Pages 的 `main / (root)` 发布方式。根目录的 `index.html` 会自动进入完整网页版，推送到 `main` 后由 Pages 自动更新。
+
+本地预览：
+
+```powershell
+python -m http.server 8000 --directory web
+```
+
+然后访问 `http://localhost:8000`。
+
 ## 主要能力
 
 - 自动检测像素网格；手动填写时严格输出指定宽高
